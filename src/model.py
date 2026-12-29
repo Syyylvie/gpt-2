@@ -1,6 +1,23 @@
 import numpy as np
-import tensorflow as tf
-from tensorflow.contrib.training import HParams
+import tensorflow.compat.v1 as tf
+tf.disable_v2_behavior()
+
+class HParams:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+
+    def override_from_dict(self, values):
+        self.__dict__.update(values)
+        return self
+
+    def values(self):
+        return vars(self).copy()
+
+    def set_hparam(self, name, value):
+        setattr(self, name, value)
+
+    def add_hparam(self, name, value):
+        setattr(self, name, value)
 
 def default_hparams():
     return HParams(
@@ -13,7 +30,7 @@ def default_hparams():
 
 def shape_list(x):
     """Deal with dynamic shape in tensorflow cleanly."""
-    static = x.shape.as_list()
+    static = list(x.shape)
     dynamic = tf.shape(x)
     return [dynamic[i] if s is None else s for i, s in enumerate(static)]
 
@@ -172,3 +189,6 @@ def model(hparams, X, past=None, scope='model', reuse=False):
         logits = tf.reshape(logits, [batch, sequence, hparams.n_vocab])
         results['logits'] = logits
         return results
+
+m = model(hparams=default_hparams(), X=np.array([[1, 2], [3, 4]]))
+print(m)
